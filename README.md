@@ -18,17 +18,19 @@ Para que o jogo chegue ao fim, um dos jogadores precisa ficar sem cartas, assim 
 ### Design do jogo
 
 A arte dos botões e das cartas foi feita com o Claude e, por ora, ele não possui efeitos sonoros ou música.  
-A UI do jogo se trata de um fundo verde onde é possível ver a quantidade de cartas de outros jogadores, a carta que o jogo pede, a pilha e, no canto inferior, suas cartas. Além disso, você possui um botão para jogar acima das suas cartas e um para sair no canto superior da tela. No momento em que você pode duvidar de outros jogadores, há uma barra para mostrar o tempo passando e os botões de duvidar e de deixar passar (não duvidar)
+O design do jogo consiste em um fundo verde com botões, cartas e barras na tela
 
 O jogo foi feito em Pygame devido à experiência dos membros da equipe com Python e Pygame
 
 ### Demo do jogo
 
-FIXME [Vídeo do jogo]
+<!-- Vídeo do jogo -->
 
 O jogo possui duas versões:
-- Uma para computadores gerais, que precisam de Python e de Pygame instalado
-- Uma para Android, que precisa ser executada no app PyDroid 3 com o Pygame instalado
+- Computadores em geral  
+Dependências: Python e Pygame
+- Android  
+Dependências: PyDroid 3 com Pygame
 
 ---
 ## Equipe
