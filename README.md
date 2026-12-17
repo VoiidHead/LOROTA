@@ -1,40 +1,37 @@
-# Infoweb - ILP - 2026 - Projeto do jogo eletrônico
-
-## Informações gerais
-
-- **Público alvo**: alunos da disciplina de **Introdução a lógica e programação (ILP)** do curso de [Infoweb](https://diatinf.ifrn.edu.br/cursos/tecnico-em-informatica-para-internet/) na [DIATINF](https://diatinf.ifrn.edu.br/) no [CNAT-IFRN](https://portal.ifrn.edu.br/campus/natalcentral/)
-- **Professor**: [L A Minora](https://github.com/leonardo-minora/)
-- **Objetivo**:
-  1. Praticar todos os elementos da disciplina na construção de um jogo eletrônico
-
----
-## FIXME [título do jogo]
+## LOROTA
 
 ### Resumo do jogo
 
-FIXME [Um paragráfo descrevendo o jogo]
+LOROTA se trata de uma versão digital do jogo de cartas conhecido no Brasil como Duvido ou Blefe, o jogo funciona da seguinte forma:  
+- O jogo pode ter de 1 a 12 jogadores
+- O jogo pode ter de 1 a 6 baralhos franceses
+- Cada jogador possui uma determinada quantidade de cartas de baralho francês para jogar e um turno para jogar de uma a quatro cartas
+- O jogo pede para que os jogadores joguem um tipo específico de carta
+- Mesmo o jogo pedindo um tipo específico de carta, os jogadores podem jogar qualquer tipo de carta
+- Após cada jogada, há um tempo de 4.5s onde os outros jogadores podem declarar que duvidam que aquele que jogou tenha, de fato, jogado a carta que foi pedida
+- Quando um jogador A duvida de um jogador B, duas coisas podem acontecer;
+    - O jogador A está certo e o jogador B recebe três novas cartas
+    - O jogador A está errado e o mesmo recebe três novas cartas
 
-FIXME [Um paragráfo descrevendo o tipo do jogo e suas metáforas]
-
-FIXME [O que faz o jogador ganhar? O que faz perder?]
+Para que o jogo chegue ao fim, um dos jogadores precisa ficar sem cartas, assim vencendo o jogo
 
 ### Design do jogo
 
-FIXME [Link para o figma] ou [Rascunhos das telas em papel]
+A arte dos botões e das cartas foi feita com o Claude e, por ora, ele não possui efeitos sonoros ou música.  
+A UI do jogo se trata de um fundo verde onde é possível ver a quantidade de cartas de outros jogadores, a carta que o jogo pede, a pilha e, no canto inferior, suas cartas. Além disso, você possui um botão para jogar acima das suas cartas e um para sair no canto superior da tela. No momento em que você pode duvidar de outros jogadores, há uma barra para mostrar o tempo passando e os botões de duvidar e de deixar passar (não duvidar)
 
-FIXME [Elementos áudio visuais do jogo (sprites, fundos, etc) são autorais ou de terceiros? construídos ou baixados de qual lugar?]
-
-FIXME [Descreva a jogabilidade]
-
-FIXME [Qual a engine ([pygame](https://www.pygame.org/), [pygame zero](https://pygame-zero.readthedocs.io/), [godot](https://godotengine.org/), [unreal](https://www.unrealengine.com/), [unity](https://unity.com/), [GameMaker](https://gamemaker.io/), [construct](https://www.construct.net/), [love2d](https://love2d.org/), [cry engine](https://www.cryengine.com/), [gideros](https://www.gideros.rocks/))? Por que escolheram a engine?]
+O jogo foi feito em Pygame devido à experiência dos membros da equipe com Python e Pygame
 
 ### Demo do jogo
 
 FIXME [Vídeo do jogo]
 
-FIXME [Como fazer para jogar?]
+O jogo possui duas versões:
+- Uma para computadores gerais, que precisam de Python e de Pygame instalado
+- Uma para Android, que precisa ser executada no app PyDroid 3 com o Pygame instalado
 
 ---
 ## Equipe
 
-FIXME [Link para cada pessoa da equipe. pode conter avatares e fotos.]
+- Vitor G. Emidio (VG)
+- Luiz Heytor do Nascimento (Japão)
