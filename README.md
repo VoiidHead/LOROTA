@@ -28,7 +28,7 @@ O jogo foi feito em Pygame devido à experiência dos membros da equipe com Pyth
 
 O jogo possui duas versões:
 - Computadores em geral  
-Dependências: Python e Pygame
+Dependências: Python (3.6+) e Pygame
 - Android  
 Dependências: PyDroid 3 com Pygame
 
