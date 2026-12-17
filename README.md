@@ -35,3 +35,5 @@ O jogo possui duas versões:
 
 - Vitor G. Emidio (VG)
 - Luiz Heytor do Nascimento (Japão)
+- [Mateus "C?" Lemos](https://github.com/archangello)
+- Claudio
