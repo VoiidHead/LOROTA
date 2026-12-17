@@ -36,4 +36,4 @@ O jogo possui duas versões:
 - [Vitor Gabriel "VG" Emidio](https://github.com/Voiidhead)
 - [Luiz Heytor "Japão" do Nascimento](https://github.com/NoxHG)
 - [Mateus "C?" Lemos](https://github.com/archangello)
-- Claudio
+- [Claudio](https://claude.ai)
