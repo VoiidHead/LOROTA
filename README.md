@@ -10,8 +10,8 @@ LOROTA se trata de uma versão digital do jogo de cartas conhecido no Brasil com
 - Mesmo o jogo pedindo um tipo específico de carta, os jogadores podem jogar qualquer tipo de carta
 - Após cada jogada, há um tempo de 4.5s onde os outros jogadores podem declarar que duvidam que aquele que jogou tenha, de fato, jogado a carta que foi pedida
 - Quando um jogador A duvida de um jogador B, duas coisas podem acontecer;
-    - O jogador A está certo e o jogador B recebe três novas cartas
-    - O jogador A está errado e o mesmo recebe três novas cartas
+    - O jogador A está certo e o jogador B recebe todas as cartas da pilha + as cartas jogadas
+    - O jogador A está errado e o mesmo recebe todas as cartas da pilha + as cartas jogadas
 
 Para que o jogo chegue ao fim, um dos jogadores precisa ficar sem cartas, assim vencendo o jogo
 
@@ -33,7 +33,7 @@ O jogo possui duas versões:
 ---
 ## Equipe
 
-- Vitor G. Emidio (VG)
-- Luiz Heytor do Nascimento (Japão)
+- [Vitor Gabriel "VG" Emidio](https://github.com/Voiidhead)
+- [Luiz Heytor "Japão" do Nascimento](https://github.com/NoxHG)
 - [Mateus "C?" Lemos](https://github.com/archangello)
 - Claudio
