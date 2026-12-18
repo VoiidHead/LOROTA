@@ -101,7 +101,16 @@ DISCOVERY_PING = b"LOROTA?1"
 MAX_PLAYERS = 12
 
 
-MAX_DECKS = 6
+MIN_CARDS = 7                   # cartas por jogador no começo da partida (mínimo)
+
+
+MAX_CARDS = 28                  # cartas por jogador no começo da partida (máximo)
+
+
+DEFAULT_CARDS = 13              # cartas por jogador numa sala nova
+
+
+MAX_DECKS = -(-MAX_PLAYERS * MAX_CARDS // DECK_SIZE)    # baralhos para dar MAX_CARDS a MAX_PLAYERS jogadores
 
 
 CHAT_MAX = 100                  # tamanho máximo de uma mensagem do chat
@@ -192,21 +201,24 @@ class Player:
 class Game:
     """Estado de uma partida. Cada jogador é identificado pelo seu índice."""
 
-    def __init__(self, names=4, rng=None, decks=1):
+    def __init__(self, names=4, rng=None, cards=13):
         if isinstance(names, int):
             names = ["Você"] + [f"Bot {i}" for i in range(1, names)]
         self.rng = rng or random.Random()
         self.players = [Player(n) for n in names]
         count = len(self.players)
 
-        self.decks = max(1, min(MAX_DECKS, int(decks)))
+        # Cada jogador começa com "cards" cartas. Usa-se quantos baralhos forem precisos para dar
+        # isso a todos; o que sobrar fica fora da partida.
+        self.cards = max(MIN_CARDS, min(MAX_CARDS, int(cards)))
+        self.decks = min(MAX_DECKS, max(1, -(-count * self.cards // DECK_SIZE)))
         deck = []
         for d in range(self.decks):
             deck += [Card(r, s, d) for r in range(13) for s in range(4)]
             deck += [Card(JOKER_RANK, s, d) for s in JOKER_SUITS]   # 2 curingas por baralho
         self.rng.shuffle(deck)
-        for i, card in enumerate(deck):
-            self.players[i % count].hand.append(card)
+        for i, p in enumerate(self.players):
+            p.hand = deck[i * self.cards:(i + 1) * self.cards]
         for p in self.players:
             p.sort_hand()
 
@@ -764,7 +776,7 @@ def valid_lobby(m):
                         and p["kind"] in ("host", "human", "bot") for p in players)
                 and _is_int(m["you"], 0, len(players) - 1)
                 and _is_int(m["skill"], 0, len(SKILLS) - 1)
-                and _is_int(m["target"], 2, MAX_PLAYERS) and _is_int(m["decks"], 1, MAX_DECKS)
+                and _is_int(m["target"], 2, MAX_PLAYERS) and _is_int(m["cards"], MIN_CARDS, MAX_CARDS)
                 and isinstance(m["replace"], bool)
                 and isinstance(m["room"], str) and len(m["room"]) <= ROOM_MAX
                 and isinstance(m["ips"], list) and all(isinstance(x, str) for x in m["ips"])
@@ -828,7 +840,7 @@ class LorotaServer:
         self.seats = []
         self.state = "lobby"                        # "lobby" ou "playing"
         self.target = DEFAULT_TARGET                # nº de jogadores da sala (os bots completam)
-        self.decks = 1
+        self.cards = DEFAULT_CARDS                  # cartas por jogador no começo da partida
         self.replace_bots = True                    # quem sair da partida é trocado por um bot?
         self.skill_idx = 1
         self.running = True
@@ -906,10 +918,10 @@ class LorotaServer:
         self._broadcast_lobby()
         return True
 
-    def set_decks(self, n):
+    def set_cards(self, n):
         if self.state != "lobby":
             return False
-        self.decks = max(1, min(MAX_DECKS, int(n)))
+        self.cards = max(MIN_CARDS, min(MAX_CARDS, int(n)))
         self._broadcast_lobby()
         return True
 
@@ -1147,13 +1159,13 @@ class LorotaServer:
             v = msg.get("v")
             if isinstance(v, bool):
                 self.set_replace(v)
-        elif t in ("players", "decks"):
+        elif t in ("players", "cards"):
             v = msg.get("n")
             if isinstance(v, int) and not isinstance(v, bool):
                 if t == "players":
                     self.set_target(v)
                 else:
-                    self.set_decks(v)
+                    self.set_cards(v)
         elif t == "skill":
             v = msg.get("idx")
             if isinstance(v, int) and not isinstance(v, bool) and 0 <= v < len(SKILLS):
@@ -1201,7 +1213,7 @@ class LorotaServer:
     def _lobby_msg(self, viewer):
         return {"t": "lobby", "you": viewer, "room": self.room_name, "port": self.port,
                 "ips": self.ips, "skill": self.skill_idx,
-                "target": self.target, "decks": self.decks, "replace": self.replace_bots,
+                "target": self.target, "cards": self.cards, "replace": self.replace_bots,
                 "players": [{"name": s.name, "kind": s.kind} for s in self.seats]}
 
     def _broadcast_lobby(self):
@@ -1221,7 +1233,7 @@ class LorotaServer:
     def _start_game(self):
         if self.state != "lobby" or len(self.seats) < 2:
             return
-        self.game = Game([x.name for x in self.seats], self.rng, self.decks)
+        self.game = Game([x.name for x in self.seats], self.rng, self.cards)
         self.skill = SKILLS[self.skill_idx][1]
         self.state = "playing"
         self.events = []
@@ -1926,7 +1938,7 @@ class SessaoMixin:
         self.stop_chat()
         srv = LorotaServer(self.fields["name"], self.rng)
         srv.target = self.num_players
-        srv.decks = self.num_decks
+        srv.cards = self.num_cards
         link = LocalLink(srv)
         srv.attach_host(link)
         srv.skill_idx = self.skill_idx
@@ -2425,16 +2437,16 @@ class EventosMixin:
 
     def slider_value_now(self, name):
         if self.screen_id == SC_SOLO:
-            return self.num_players if name == "players" else self.num_decks
+            return self.num_players if name == "players" else self.num_cards
         lob = self.lobby
-        return lob["target"] if name == "players" else lob["decks"]
+        return lob["target"] if name == "players" else lob["cards"]
 
     def slider_set(self, name, v):
         if self.screen_id == SC_SOLO:
             if name == "players":
                 self.num_players = v
             else:
-                self.num_decks = v
+                self.num_cards = v
         elif self.slider_vals.get(name) != v:
             self.link.tx({"t": name, "n": v})           # no saguão quem decide é o servidor
         self.slider_vals[name] = v
@@ -2498,7 +2510,7 @@ class EventosMixin:
         elif key in (pygame.K_LEFT, pygame.K_RIGHT):
             self.num_players = max(2, min(MAX_PLAYERS, self.num_players + (1 if key == pygame.K_RIGHT else -1)))
         elif key in (pygame.K_DOWN, pygame.K_UP):
-            self.num_decks = max(1, min(MAX_DECKS, self.num_decks + (1 if key == pygame.K_UP else -1)))
+            self.num_cards = max(MIN_CARDS, min(MAX_CARDS, self.num_cards + (1 if key == pygame.K_UP else -1)))
         elif self._click(e):
             for i, rect in self.menu_skill_btns:
                 if rect.collidepoint(e.pos):
@@ -2796,16 +2808,16 @@ class TelaMenusMixin:
     def draw_solo(self, s):
         mouse = self.mouse_pos()
         self.draw_title(s, "Contra bots")
-        n, d = self.num_players, self.num_decks
+        n, d = self.num_players, self.num_cards
         draw_text(s, f"Jogadores: {n}   (você + {n - 1} {'bot' if n == 2 else 'bots'})",
                   self.f_med, WHITE, (W // 2, 132), "midtop")
         rect, lo, hi = self.solo_sliders["players"]
         draw_slider(s, rect, n, lo, hi)
         draw_text(s, str(lo), self.f_small, DIM, (rect.x + 18, rect.bottom + 6), "midtop")
         draw_text(s, str(hi), self.f_small, DIM, (rect.right - 18, rect.bottom + 6), "midtop")
-        draw_text(s, f"Baralhos: {d}   ({d * DECK_SIZE} cartas, {2 * d} curingas)",
+        draw_text(s, f"Cartas por jogador: {d}   ({n * d} cartas na mesa)",
                   self.f_med, WHITE, (W // 2, 232), "midtop")
-        rect, lo, hi = self.solo_sliders["decks"]
+        rect, lo, hi = self.solo_sliders["cards"]
         draw_slider(s, rect, d, lo, hi)
         draw_text(s, str(lo), self.f_small, DIM, (rect.x + 18, rect.bottom + 6), "midtop")
         draw_text(s, str(hi), self.f_small, DIM, (rect.right - 18, rect.bottom + 6), "midtop")
@@ -2917,17 +2929,17 @@ class TelaMenusMixin:
                 draw_button(s, self.kick_rect(row), "x", self.f_med, (150, 50, 50), True, mouse)
 
         draw_button(s, self.btn_lobby_leave, "Sair", self.f_txt, (110, 60, 60), True, mouse)
-        n, d = lob["target"], lob["decks"]
+        n, d = lob["target"], lob["cards"]
         if is_host:
             if self.slider_drag is None:
-                self.slider_vals["players"], self.slider_vals["decks"] = n, d
+                self.slider_vals["players"], self.slider_vals["cards"] = n, d
             n = self.slider_vals.get("players", n)
-            d = self.slider_vals.get("decks", d)
+            d = self.slider_vals.get("cards", d)
             draw_text(s, f"Jogadores: {n}", self.f_med, WHITE, (960, 178))
             rect, lo, hi = self.lobby_sliders["players"]
             draw_slider(s, rect, n, lo, hi)
-            draw_text(s, f"Baralhos: {d}  ({d * DECK_SIZE} cartas)", self.f_med, WHITE, (960, 258))
-            rect, lo, hi = self.lobby_sliders["decks"]
+            draw_text(s, f"Cartas por jogador: {d}", self.f_med, WHITE, (960, 258))
+            rect, lo, hi = self.lobby_sliders["cards"]
             draw_slider(s, rect, d, lo, hi)
             draw_text(s, "Dificuldade dos bots", self.f_small, DIM, (960, 344))
             for i, rect in enumerate(self.lobby_skill_btns):
@@ -2944,7 +2956,7 @@ class TelaMenusMixin:
                       (1100, 556), "midtop")
         else:
             draw_text(s, f"Jogadores: {n}", self.f_med, WHITE, (960, 190))
-            draw_text(s, f"Baralhos: {d}  ({d * DECK_SIZE} cartas)", self.f_med, WHITE, (960, 236))
+            draw_text(s, f"Cartas por jogador: {d}", self.f_med, WHITE, (960, 236))
             draw_text(s, "Dificuldade: " + SKILLS[lob["skill"]][0], self.f_txt, DIM, (960, 288))
             draw_text(s, "Quem sair: " + ("um bot assume" if lob["replace"] else "é eliminado"),
                       self.f_txt, DIM, (960, 328))
@@ -3273,7 +3285,7 @@ class App(SessaoMixin, ChatMixin, JanelaMixin, TecladoMixin, EventosMixin, MaoMi
         self.notice = ""
         self.notice_err = True
         self.num_players = 4
-        self.num_decks = 1
+        self.num_cards = DEFAULT_CARDS
         self.slider_drag = None
         self.slider_vals = {}
         self.skill_idx = 1
@@ -3320,7 +3332,7 @@ class App(SessaoMixin, ChatMixin, JanelaMixin, TecladoMixin, EventosMixin, MaoMi
         }
         # contra bots
         self.solo_sliders = {"players": (R(340, 176, 600, 48), 2, MAX_PLAYERS),
-                             "decks": (R(340, 276, 600, 48), 1, MAX_DECKS)}
+                             "cards": (R(340, 276, 600, 48), MIN_CARDS, MAX_CARDS)}
         self.menu_skill_btns = [(i, R(425 + i * 150, 386, 130, 52)) for i in range(3)]
         self.btn_start = R(cx - 140, 490, 280, 68)
         self.btn_back = R(60, H - 100, 170, 52)
@@ -3340,7 +3352,7 @@ class App(SessaoMixin, ChatMixin, JanelaMixin, TecladoMixin, EventosMixin, MaoMi
         self.lobby_rows = [R(50 + (i // 6) * 440, 190 + (i % 6) * 58, 420, 52)
                            for i in range(MAX_PLAYERS)]
         self.lobby_sliders = {"players": (R(960, 212, 280, 48), 2, MAX_PLAYERS),
-                              "decks": (R(960, 292, 280, 48), 1, MAX_DECKS)}
+                              "cards": (R(960, 292, 280, 48), MIN_CARDS, MAX_CARDS)}
         self.lobby_skill_btns = [R(960, 368 + i * 44, 280, 38) for i in range(3)]
         self.btn_replace = R(960, 502, 280, 46)
         self.btn_lobby_start = R(960, 592, 280, 70)

@@ -50,7 +50,7 @@ class SessaoMixin:
         self.stop_chat()
         srv = LorotaServer(self.fields["name"], self.rng)
         srv.target = self.num_players
-        srv.decks = self.num_decks
+        srv.cards = self.num_cards
         link = LocalLink(srv)
         srv.attach_host(link)
         srv.skill_idx = self.skill_idx

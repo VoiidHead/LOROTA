@@ -3,7 +3,7 @@
 import pygame
 import time
 
-from .constantes import DECK_SIZE, DIM, GOLD, H, RED_BAD, SKILLS, W, WHITE
+from .constantes import DIM, GOLD, H, RED_BAD, SKILLS, W, WHITE
 from .widgets import draw_button, draw_slider, draw_text
 
 
@@ -31,16 +31,16 @@ class TelaMenusMixin:
     def draw_solo(self, s):
         mouse = self.mouse_pos()
         self.draw_title(s, "Contra bots")
-        n, d = self.num_players, self.num_decks
+        n, d = self.num_players, self.num_cards
         draw_text(s, f"Jogadores: {n}   (você + {n - 1} {'bot' if n == 2 else 'bots'})",
                   self.f_med, WHITE, (W // 2, 132), "midtop")
         rect, lo, hi = self.solo_sliders["players"]
         draw_slider(s, rect, n, lo, hi)
         draw_text(s, str(lo), self.f_small, DIM, (rect.x + 18, rect.bottom + 6), "midtop")
         draw_text(s, str(hi), self.f_small, DIM, (rect.right - 18, rect.bottom + 6), "midtop")
-        draw_text(s, f"Baralhos: {d}   ({d * DECK_SIZE} cartas, {2 * d} curingas)",
+        draw_text(s, f"Cartas por jogador: {d}   ({n * d} cartas na mesa)",
                   self.f_med, WHITE, (W // 2, 232), "midtop")
-        rect, lo, hi = self.solo_sliders["decks"]
+        rect, lo, hi = self.solo_sliders["cards"]
         draw_slider(s, rect, d, lo, hi)
         draw_text(s, str(lo), self.f_small, DIM, (rect.x + 18, rect.bottom + 6), "midtop")
         draw_text(s, str(hi), self.f_small, DIM, (rect.right - 18, rect.bottom + 6), "midtop")
@@ -50,7 +50,7 @@ class TelaMenusMixin:
             draw_button(s, rect, SKILLS[i][0], self.f_txt, color, True, mouse)
         draw_button(s, self.btn_start, "JOGAR", self.f_big, (40, 150, 80), True, mouse)
         draw_button(s, self.btn_back, "Voltar", self.f_txt, (110, 60, 60), True, mouse)
-        draw_text(s, "Setas: jogadores e baralhos   |   ENTER: jogar   |   ESC: voltar",
+        draw_text(s, "Setas: jogadores e cartas   |   ENTER: jogar   |   ESC: voltar",
                   self.f_small, (120, 170, 145), (W // 2, 676), "midtop")
 
     def draw_field(self, s, key, label):
@@ -150,17 +150,17 @@ class TelaMenusMixin:
                 draw_button(s, self.kick_rect(row), "x", self.f_med, (150, 50, 50), True, mouse)
 
         draw_button(s, self.btn_lobby_leave, "Sair", self.f_txt, (110, 60, 60), True, mouse)
-        n, d = lob["target"], lob["decks"]
+        n, d = lob["target"], lob["cards"]
         if is_host:
             if self.slider_drag is None:
-                self.slider_vals["players"], self.slider_vals["decks"] = n, d
+                self.slider_vals["players"], self.slider_vals["cards"] = n, d
             n = self.slider_vals.get("players", n)
-            d = self.slider_vals.get("decks", d)
+            d = self.slider_vals.get("cards", d)
             draw_text(s, f"Jogadores: {n}", self.f_med, WHITE, (960, 178))
             rect, lo, hi = self.lobby_sliders["players"]
             draw_slider(s, rect, n, lo, hi)
-            draw_text(s, f"Baralhos: {d}  ({d * DECK_SIZE} cartas)", self.f_med, WHITE, (960, 258))
-            rect, lo, hi = self.lobby_sliders["decks"]
+            draw_text(s, f"Cartas por jogador: {d}", self.f_med, WHITE, (960, 258))
+            rect, lo, hi = self.lobby_sliders["cards"]
             draw_slider(s, rect, d, lo, hi)
             draw_text(s, "Dificuldade dos bots", self.f_small, DIM, (960, 344))
             for i, rect in enumerate(self.lobby_skill_btns):
@@ -177,7 +177,7 @@ class TelaMenusMixin:
                       (1100, 556), "midtop")
         else:
             draw_text(s, f"Jogadores: {n}", self.f_med, WHITE, (960, 190))
-            draw_text(s, f"Baralhos: {d}  ({d * DECK_SIZE} cartas)", self.f_med, WHITE, (960, 236))
+            draw_text(s, f"Cartas por jogador: {d}", self.f_med, WHITE, (960, 236))
             draw_text(s, "Dificuldade: " + SKILLS[lob["skill"]][0], self.f_txt, DIM, (960, 288))
             draw_text(s, "Quem sair: " + ("um bot assume" if lob["replace"] else "é eliminado"),
                       self.f_txt, DIM, (960, 328))

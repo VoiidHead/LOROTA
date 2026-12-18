@@ -9,8 +9,8 @@ import threading
 import time
 
 from .constantes import (
-    CHAT_COOLDOWN, CHAT_MAX, DEFAULT_PORT, DEFAULT_TARGET,
-    DISCOVERY_PING, DISCOVERY_PORT, HEARTBEAT, MAX_DECKS,
+    CHAT_COOLDOWN, CHAT_MAX, DEFAULT_CARDS, DEFAULT_PORT, DEFAULT_TARGET,
+    DISCOVERY_PING, DISCOVERY_PORT, HEARTBEAT, MAX_CARDS, MIN_CARDS,
     MAX_PLAYERS, NET_TIMEOUT, PROTOCOL, RANK_SG,
     ROOM_MAX, SKILLS, valid_card_values)
 from .textos import cartas, claim_text, clean_name
@@ -68,7 +68,7 @@ class LorotaServer:
         self.seats = []
         self.state = "lobby"                        # "lobby" ou "playing"
         self.target = DEFAULT_TARGET                # nº de jogadores da sala (os bots completam)
-        self.decks = 1
+        self.cards = DEFAULT_CARDS                  # cartas por jogador no começo da partida
         self.replace_bots = True                    # quem sair da partida é trocado por um bot?
         self.skill_idx = 1
         self.running = True
@@ -146,10 +146,10 @@ class LorotaServer:
         self._broadcast_lobby()
         return True
 
-    def set_decks(self, n):
+    def set_cards(self, n):
         if self.state != "lobby":
             return False
-        self.decks = max(1, min(MAX_DECKS, int(n)))
+        self.cards = max(MIN_CARDS, min(MAX_CARDS, int(n)))
         self._broadcast_lobby()
         return True
 
@@ -387,13 +387,13 @@ class LorotaServer:
             v = msg.get("v")
             if isinstance(v, bool):
                 self.set_replace(v)
-        elif t in ("players", "decks"):
+        elif t in ("players", "cards"):
             v = msg.get("n")
             if isinstance(v, int) and not isinstance(v, bool):
                 if t == "players":
                     self.set_target(v)
                 else:
-                    self.set_decks(v)
+                    self.set_cards(v)
         elif t == "skill":
             v = msg.get("idx")
             if isinstance(v, int) and not isinstance(v, bool) and 0 <= v < len(SKILLS):
@@ -441,7 +441,7 @@ class LorotaServer:
     def _lobby_msg(self, viewer):
         return {"t": "lobby", "you": viewer, "room": self.room_name, "port": self.port,
                 "ips": self.ips, "skill": self.skill_idx,
-                "target": self.target, "decks": self.decks, "replace": self.replace_bots,
+                "target": self.target, "cards": self.cards, "replace": self.replace_bots,
                 "players": [{"name": s.name, "kind": s.kind} for s in self.seats]}
 
     def _broadcast_lobby(self):
@@ -461,7 +461,7 @@ class LorotaServer:
     def _start_game(self):
         if self.state != "lobby" or len(self.seats) < 2:
             return
-        self.game = Game([x.name for x in self.seats], self.rng, self.decks)
+        self.game = Game([x.name for x in self.seats], self.rng, self.cards)
         self.skill = SKILLS[self.skill_idx][1]
         self.state = "playing"
         self.events = []

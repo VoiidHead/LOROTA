@@ -4,8 +4,7 @@
 
 LOROTA se trata de uma versão digital do jogo de cartas conhecido no Brasil como Duvido ou Blefe, o jogo funciona da seguinte forma:  
 - O jogo pode ter de 1 a 12 jogadores
-- O jogo pode ter de 1 a 6 baralhos franceses
-- Cada jogador possui uma determinada quantidade de cartas de baralho francês para jogar e um turno para jogar de uma a quatro cartas
+- Cada jogador possui uma determinada quantidade (de 7 a 28) de cartas de baralho francês para jogar e um turno para jogar de uma a quatro cartas
 - O jogo pede para que os jogadores joguem um tipo específico de carta
 - Mesmo o jogo pedindo um tipo específico de carta, os jogadores podem jogar qualquer tipo de carta
 - Após cada jogada, há um tempo de 4.5s onde os outros jogadores podem declarar que duvidam que aquele que jogou tenha, de fato, jogado a carta que foi pedida
@@ -22,15 +21,33 @@ O design do jogo consiste em um fundo verde com botões, cartas e barras na tela
 
 O jogo foi feito em Pygame devido à experiência dos membros da equipe com Python e Pygame
 
-### Demo do jogo
-
-<!-- Vídeo do jogo -->
+### Versões e Dependências
 
 O jogo possui duas versões:
 - Computadores em geral  
 Dependências: Python (3.6+) e Pygame
 - Android  
 Dependências: PyDroid 3 com Pygame
+
+### Demonstração do Jogo
+
+<div style="display: flex; gap: 20px; flex-wrap: wrap;">
+
+  <div>
+    <p>Vídeo de Demonstração do jogo em um dispositivo com Windows 10:</p>
+    <a href="https://www.youtube.com/watch?v=Bg8gbYoErz4">
+        <img src="https://i.ytimg.com/vi/Bg8gbYoErz4/maxresdefault.jpg" alt="Vídeo de demonstração no Windows 10" width="500">
+    </a>
+  </div>
+
+  <div>
+    <p>Vídeo de Demonstração do jogo em um dispositivo Android:</p>
+    <a href="https://www.youtube.com/watch?v=w319u_SgpWQ">
+      <img src="https://i.ytimg.com/vi/w319u_SgpWQ/maxresdefault.jpg" alt="Vídeo de demonstração no Android 16" width="500">
+    </a>
+  </div>
+
+</div>
 
 ---
 ## Equipe

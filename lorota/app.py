@@ -1,17 +1,18 @@
 """Aplicativo principal: junta as telas, o laço do jogo e a função main()."""
 
+import os
 import pygame
 import random
 
 from .constantes import (
     DEFAULT_PORT, FELT, FPS, H,
-    MAX_DECKS, MAX_PLAYERS, SC_GAME, SC_HOST,
+    DEFAULT_CARDS, MAX_CARDS, MAX_PLAYERS, MIN_CARDS, SC_GAME, SC_HOST,
     SC_JOIN, SC_LOBBY, SC_MENU, SC_SOLO,
     W)
 from .textos import clean_name
 from .rede import RemoteClient
 from .widgets import load_button_skin, make_font
-from .config import load_config, save_config
+from .config import load_config, save_config, script_dir
 from .arte_cartas import CardArt
 from .entrada import FIELD_LIMITS
 from .sessao import SessaoMixin
@@ -26,9 +27,18 @@ from .tela_jogo import TelaJogoMixin
 class App(SessaoMixin, ChatMixin, JanelaMixin, EventosMixin, MaoMixin, TelaMenusMixin, TelaJogoMixin):
     """Aplicativo do jogo."""
 
+    def set_window_icon(self):
+        """Ícone da janela (imagens/layout/icone.png); se faltar, o jogo abre sem ícone."""
+        try:
+            path = os.path.join(script_dir(), "imagens", "layout", "icone.png")
+            pygame.display.set_icon(pygame.image.load(path))
+        except (pygame.error, OSError):
+            pass
+
     def __init__(self):
         pygame.init()
         pygame.display.set_caption("Lorota")
+        self.set_window_icon()
         self.fullscreen = False
         self.window = self.open_window()
         self.canvas = pygame.Surface((W, H))
@@ -65,7 +75,7 @@ class App(SessaoMixin, ChatMixin, JanelaMixin, EventosMixin, MaoMixin, TelaMenus
         self.notice = ""
         self.notice_err = True
         self.num_players = 4
-        self.num_decks = 1
+        self.num_cards = DEFAULT_CARDS
         self.slider_drag = None
         self.slider_vals = {}
         self.skill_idx = 1
@@ -107,7 +117,7 @@ class App(SessaoMixin, ChatMixin, JanelaMixin, EventosMixin, MaoMixin, TelaMenus
         }
         # contra bots
         self.solo_sliders = {"players": (R(340, 176, 600, 48), 2, MAX_PLAYERS),
-                             "decks": (R(340, 276, 600, 48), 1, MAX_DECKS)}
+                             "cards": (R(340, 276, 600, 48), MIN_CARDS, MAX_CARDS)}
         self.menu_skill_btns = [(i, R(425 + i * 150, 386, 130, 52)) for i in range(3)]
         self.btn_start = R(cx - 140, 490, 280, 68)
         self.btn_back = R(60, H - 100, 170, 52)
@@ -127,7 +137,7 @@ class App(SessaoMixin, ChatMixin, JanelaMixin, EventosMixin, MaoMixin, TelaMenus
         self.lobby_rows = [R(50 + (i // 6) * 440, 190 + (i % 6) * 58, 420, 52)
                            for i in range(MAX_PLAYERS)]
         self.lobby_sliders = {"players": (R(960, 212, 280, 48), 2, MAX_PLAYERS),
-                              "decks": (R(960, 292, 280, 48), 1, MAX_DECKS)}
+                              "cards": (R(960, 292, 280, 48), MIN_CARDS, MAX_CARDS)}
         self.lobby_skill_btns = [R(960, 368 + i * 44, 280, 38) for i in range(3)]
         self.btn_replace = R(960, 502, 280, 46)
         self.btn_lobby_start = R(960, 592, 280, 70)

@@ -3,7 +3,7 @@
 import pygame
 
 from .constantes import (
-    MAX_DECKS, MAX_PLAYERS, SC_GAME, SC_HOST,
+    MAX_CARDS, MAX_PLAYERS, MIN_CARDS, SC_GAME, SC_HOST,
     SC_JOIN, SC_LOBBY, SC_MENU, SC_SOLO)
 from .widgets import slider_value
 from .entrada import FIELD_LIMITS, field_accepts
@@ -45,16 +45,16 @@ class EventosMixin:
 
     def slider_value_now(self, name):
         if self.screen_id == SC_SOLO:
-            return self.num_players if name == "players" else self.num_decks
+            return self.num_players if name == "players" else self.num_cards
         lob = self.lobby
-        return lob["target"] if name == "players" else lob["decks"]
+        return lob["target"] if name == "players" else lob["cards"]
 
     def slider_set(self, name, v):
         if self.screen_id == SC_SOLO:
             if name == "players":
                 self.num_players = v
             else:
-                self.num_decks = v
+                self.num_cards = v
         elif self.slider_vals.get(name) != v:
             self.link.tx({"t": name, "n": v})           # no saguão quem decide é o servidor
         self.slider_vals[name] = v
@@ -118,7 +118,7 @@ class EventosMixin:
         elif key in (pygame.K_LEFT, pygame.K_RIGHT):
             self.num_players = max(2, min(MAX_PLAYERS, self.num_players + (1 if key == pygame.K_RIGHT else -1)))
         elif key in (pygame.K_DOWN, pygame.K_UP):
-            self.num_decks = max(1, min(MAX_DECKS, self.num_decks + (1 if key == pygame.K_UP else -1)))
+            self.num_cards = max(MIN_CARDS, min(MAX_CARDS, self.num_cards + (1 if key == pygame.K_UP else -1)))
         elif self._click(e):
             for i, rect in self.menu_skill_btns:
                 if rect.collidepoint(e.pos):

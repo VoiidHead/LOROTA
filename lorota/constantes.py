@@ -81,7 +81,16 @@ DISCOVERY_PING = b"LOROTA?1"
 MAX_PLAYERS = 12
 
 
-MAX_DECKS = 6
+MIN_CARDS = 7                   # cartas por jogador no começo da partida (mínimo)
+
+
+MAX_CARDS = 28                  # cartas por jogador no começo da partida (máximo)
+
+
+DEFAULT_CARDS = 13              # cartas por jogador numa sala nova
+
+
+MAX_DECKS = -(-MAX_PLAYERS * MAX_CARDS // DECK_SIZE)    # baralhos para dar MAX_CARDS a MAX_PLAYERS jogadores
 
 
 CHAT_MAX = 100                  # tamanho máximo de uma mensagem do chat

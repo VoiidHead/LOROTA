@@ -3,7 +3,7 @@
 import random
 from collections import namedtuple
 
-from .constantes import JOKER_RANK, JOKER_SUITS, MAX_DECKS
+from .constantes import DECK_SIZE, JOKER_RANK, JOKER_SUITS, MAX_CARDS, MAX_DECKS, MIN_CARDS
 
 
 # "deck" identifica o baralho de origem, para que cartas iguais de baralhos diferentes
@@ -30,21 +30,24 @@ class Player:
 class Game:
     """Estado de uma partida. Cada jogador é identificado pelo seu índice."""
 
-    def __init__(self, names=4, rng=None, decks=1):
+    def __init__(self, names=4, rng=None, cards=13):
         if isinstance(names, int):
             names = ["Você"] + [f"Bot {i}" for i in range(1, names)]
         self.rng = rng or random.Random()
         self.players = [Player(n) for n in names]
         count = len(self.players)
 
-        self.decks = max(1, min(MAX_DECKS, int(decks)))
+        # Cada jogador começa com "cards" cartas. Usa-se quantos baralhos forem precisos para dar
+        # isso a todos; o que sobrar fica fora da partida.
+        self.cards = max(MIN_CARDS, min(MAX_CARDS, int(cards)))
+        self.decks = min(MAX_DECKS, max(1, -(-count * self.cards // DECK_SIZE)))
         deck = []
         for d in range(self.decks):
             deck += [Card(r, s, d) for r in range(13) for s in range(4)]
             deck += [Card(JOKER_RANK, s, d) for s in JOKER_SUITS]   # 2 curingas por baralho
         self.rng.shuffle(deck)
-        for i, card in enumerate(deck):
-            self.players[i % count].hand.append(card)
+        for i, p in enumerate(self.players):
+            p.hand = deck[i * self.cards:(i + 1) * self.cards]
         for p in self.players:
             p.sort_hand()
 

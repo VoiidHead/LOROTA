@@ -1,7 +1,7 @@
 """Validação de tudo que chega pela rede, para um servidor ou cliente mal-intencionado não travar o jogo."""
 
 from .constantes import (
-    CHAT_MAX, JOKER_RANK, MAX_DECKS, MAX_PLAYERS,
+    CHAT_MAX, JOKER_RANK, MAX_CARDS, MAX_DECKS, MAX_PLAYERS, MIN_CARDS,
     NAME_WIRE_MAX, ROOM_MAX, SKILLS, TOTAL_MAX,
     valid_card_values)
 
@@ -76,7 +76,7 @@ def valid_lobby(m):
                         and p["kind"] in ("host", "human", "bot") for p in players)
                 and _is_int(m["you"], 0, len(players) - 1)
                 and _is_int(m["skill"], 0, len(SKILLS) - 1)
-                and _is_int(m["target"], 2, MAX_PLAYERS) and _is_int(m["decks"], 1, MAX_DECKS)
+                and _is_int(m["target"], 2, MAX_PLAYERS) and _is_int(m["cards"], MIN_CARDS, MAX_CARDS)
                 and isinstance(m["replace"], bool)
                 and isinstance(m["room"], str) and len(m["room"]) <= ROOM_MAX
                 and isinstance(m["ips"], list) and all(isinstance(x, str) for x in m["ips"])
