@@ -17,6 +17,7 @@ Para que o jogo chegue ao fim, um dos jogadores precisa ficar sem cartas, assim 
 ### Design do jogo
 
 A arte dos botões e das cartas foi feita com o Claude e, por ora, ele não possui efeitos sonoros ou música.  
+
 O design do jogo consiste em um fundo verde com botões, cartas e barras na tela
 
 O jogo foi feito em Pygame devido à experiência dos membros da equipe com Python e Pygame
